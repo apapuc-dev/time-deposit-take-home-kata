@@ -1,3 +1,6 @@
+> **Solution:** built in Java. See [`java/README.md`](java/README.md) for how to run it and call the two
+> endpoints through Swagger, [`ASSUMPTIONS.md`](ASSUMPTIONS.md) and [`AI_USAGE.md`](AI_USAGE.md).
+
 # Time Deposit Refactoring Kata - Take-Home Assignment
 
 ## Background
