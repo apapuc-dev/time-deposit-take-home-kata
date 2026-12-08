@@ -17,36 +17,39 @@ Details the brief leaves open, what I assumed, and why.
 4. **The calculator keeps using `double`.** Changing it to `BigDecimal` would change some results. Balances
    are converted only at the edges: stored as `NUMERIC(19,2)` and returned with 2 decimals, rounding the
    double half-up to cents (for example 10008.329999999999927 is stored as 10008.33).
+5. **The 30-day minimum applies to every plan, including future ones.** The original code checked
+   `age > 30` before looking at the plan type at all, so the calculator keeps that check itself and consults
+   no interest rule for a deposit 30 days old or younger.
 
 ## Update endpoint
 
-5. **Each call is one monthly run and is not idempotent.** The calculator adds a month of interest on every
+6. **Each call is one monthly run and is not idempotent.** The calculator adds a month of interest on every
    call and never reads `lastInterestAppliedDate`, so calling twice for the same date pays twice. I kept that,
    documented it in the contract and tested it; deciding when to run it (e.g. a monthly scheduler) is the
    caller's job.
-6. **"Today" is the server's date.** It uses the JVM time zone unless `TIME_DEPOSITS_TIME_ZONE` is set
+7. **"Today" is the server's date.** It uses the JVM time zone unless `TIME_DEPOSITS_TIME_ZONE` is set
    (e.g. `Europe/Bucharest`), so the default date is predictable around midnight.
-7. **Any date is accepted, past or future.** A date before a deposit's opening date gives a negative age,
+8. **Any date is accepted, past or future.** A date before a deposit's opening date gives a negative age,
    so that deposit earns nothing, as in the calculator. Input validation was out of scope.
-8. **Shape: `POST /time-deposits/balance-updates?date=yyyy-MM-dd`, returning the updated deposits.**
+9. **Shape: `POST /time-deposits/balance-updates?date=yyyy-MM-dd`, returning the updated deposits.**
    `POST` because the call is not idempotent; the response saves a second call to see the result.
-9. **A run is all-or-nothing.** It runs in one transaction and locks the deposit rows, so two concurrent runs
+10. **A run is all-or-nothing.** It runs in one transaction and locks the deposit rows, so two concurrent runs
    cannot interleave and lose an update.
 
 ## Data
 
-10. **Withdrawals are history only.** The calculator ignores them and the brief only asks to return them, so
+11. **Withdrawals are history only.** The calculator ignores them and the brief only asks to return them, so
     they do not change interest or balances. Seeded balances already reflect the seeded withdrawals.
-11. **Ids are assigned by the seed data.** There is no create endpoint, so the tables have plain integer
+12. **Ids are assigned by the seed data.** There is no create endpoint, so the tables have plain integer
     primary keys rather than generated ones.
-12. **Ordering:** deposits by `id`, withdrawals by `date` then `id`.
-13. **Table and column names are kept exactly as given** (`timeDeposits`, `planType`, ...), quoted in
+13. **Ordering:** deposits by `id`, withdrawals by `date` then `id`.
+14. **Table and column names are kept exactly as given** (`timeDeposits`, `planType`, ...), quoted in
     PostgreSQL so the camelCase survives.
-14. **Single currency**, as stated: amounts carry no currency field.
-15. **Seed data is demo data, not part of the schema.** It is a repeatable, idempotent Flyway migration in its
+15. **Single currency**, as stated: amounts carry no currency field.
+16. **Seed data is demo data, not part of the schema.** It is a repeatable, idempotent Flyway migration in its
     own location (`db/seed`), loaded only by the `demo` profile (on for `mvn spring-boot:run`). A real database
     gets the schema alone, and future schema migrations are never blocked by the seed.
 
 ## Scope
 
-16. **Only the Java starter is used.** The other language folders are left untouched as they were provided.
+17. **Only the Java starter is used.** The other language folders are left untouched as they were provided.

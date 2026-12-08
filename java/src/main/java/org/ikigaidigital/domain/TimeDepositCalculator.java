@@ -16,13 +16,17 @@ import java.util.stream.Collectors;
 /**
  * Applies one monthly interest run to a list of time deposits, in place.
  * <p>
- * The plan-specific maths lives in {@link InterestRule}s; this class only handles what is common to
- * every plan: the deposit's age, rounding, and recording when interest was applied.
- * Plan types without a rule earn nothing.
+ * The plan-specific maths lives in {@link InterestRule}s; this class handles what is common to every plan,
+ * exactly as the original code did: the deposit's age, the {@value #MINIMUM_AGE_IN_DAYS}-day minimum (no rule
+ * is consulted before it), rounding, and recording when interest was applied. Plan types without a rule earn
+ * nothing.
  */
 public class TimeDepositCalculator {
 
     private static final int INTEREST_SCALE = 2;
+
+    /** No plan, current or future, earns anything while the deposit is this many days old or younger. */
+    static final long MINIMUM_AGE_IN_DAYS = 30;
 
     private final Map<String, InterestRule> rulesByPlanType;
 
@@ -53,6 +57,9 @@ public class TimeDepositCalculator {
     }
 
     private double interestFor(TimeDeposit deposit, long ageInDays) {
+        if (ageInDays <= MINIMUM_AGE_IN_DAYS) {
+            return 0;
+        }
         InterestRule rule = rulesByPlanType.get(deposit.getPlanType());
         return rule == null ? 0 : rule.monthlyInterest(deposit, ageInDays);
     }

@@ -10,24 +10,40 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class TimeDepositCalculatorExtensibilityTest {
 
+    private static final LocalDate OPENED = LocalDate.of(2024, 1, 1);
+
+    /** A new plan written directly against the interface: always pays a flat 12.345. */
+    private static final InterestRule FLAT_BONUS = new InterestRule() {
+        @Override
+        public String planType() {
+            return "bonus";
+        }
+
+        @Override
+        public double monthlyInterest(TimeDeposit deposit, long ageInDays) {
+            return 12.345;
+        }
+    };
+
+    private final TimeDepositCalculator calculator = new TimeDepositCalculator(List.of(FLAT_BONUS));
+
     @Test
     void aNewPlanIsAddedByRegisteringARuleWithoutChangingTheCalculator() {
-        InterestRule flatBonus = new InterestRule() {
-            @Override
-            public String planType() {
-                return "bonus";
-            }
+        TimeDeposit deposit = new TimeDeposit(1, "bonus", 100.00, OPENED);
 
-            @Override
-            public double monthlyInterest(TimeDeposit deposit, long ageInDays) {
-                return 12.345;
-            }
-        };
-        TimeDeposit deposit = new TimeDeposit(1, "bonus", 100.00, LocalDate.of(2024, 1, 1));
-
-        new TimeDepositCalculator(List.of(flatBonus)).updateBalance(List.of(deposit), LocalDate.of(2024, 1, 2));
+        calculator.updateBalance(List.of(deposit), OPENED.plusDays(31));
 
         assertThat(deposit.getBalance()).isEqualTo(112.35);
-        assertThat(deposit.getLastInterestAppliedDate()).isEqualTo(LocalDate.of(2024, 1, 2));
+        assertThat(deposit.getLastInterestAppliedDate()).isEqualTo(OPENED.plusDays(31));
+    }
+
+    @Test
+    void theThirtyDayMinimumAppliesToEveryPlanIncludingNewOnes() {
+        TimeDeposit deposit = new TimeDeposit(1, "bonus", 100.00, OPENED);
+
+        calculator.updateBalance(List.of(deposit), OPENED.plusDays(30));
+
+        assertThat(deposit.getBalance()).isEqualTo(100.00);
+        assertThat(deposit.getLastInterestAppliedDate()).isNull();
     }
 }
