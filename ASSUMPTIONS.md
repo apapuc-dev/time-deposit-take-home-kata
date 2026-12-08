@@ -6,8 +6,11 @@ Details the brief leaves open, what I assumed, and why.
 
 1. **Refactoring the calculator's internals is allowed; its results are not.** The brief says to keep the
    behaviour unchanged but also asks for an extensible design. I first pinned the production behaviour with
-   literal-value tests, then moved each plan into its own `InterestRule` (strategy). The public method
-   `updateBalance(List<TimeDeposit>, LocalDate)` and every expected value are unchanged.
+   literal-value tests, then moved each plan into its own `InterestRule` (strategy). The no-arg constructor,
+   the method `updateBalance(List<TimeDeposit>, LocalDate)` and every expected value are unchanged.
+   `TimeDepositCalculator` and `TimeDeposit` did move from `org.ikigaidigital` to `org.ikigaidigital.domain`,
+   to separate the domain from the adapters. Nothing in this codebase called them from the old package, so an
+   external caller would only need an import change; I added no compatibility shims.
 2. **The code wins over the README, including its quirks.** Rounding uses `new BigDecimal(double)`, so the
    *binary* value is rounded: an interest of 0.015 is really 0.01499... and rounds down (tested: 18.00 basic
    becomes 18.01, not 18.02). The date is stamped when the *unrounded* interest is above zero, so a tiny
