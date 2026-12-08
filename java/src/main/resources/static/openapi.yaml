@@ -47,11 +47,11 @@ paths:
         - name: date
           in: query
           required: false
-          description: As-of date (ISO-8601, `yyyy-MM-dd`). Defaults to today in the server's configured time zone.
+          description: As-of date (ISO-8601, `yyyy-MM-dd`, e.g. `2026-12-31`). Defaults to today in the server's configured time zone.
+          # No `example` on purpose: Swagger UI would pre-fill it in "Try it out" and hide the default.
           schema:
             type: string
             format: date
-            example: '2024-02-15'
       responses:
         '200':
           description: All time deposits after the update, ordered by id.

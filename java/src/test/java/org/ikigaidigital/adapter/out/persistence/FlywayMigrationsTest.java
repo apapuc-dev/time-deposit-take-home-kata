@@ -35,10 +35,32 @@ class FlywayMigrationsTest {
 
         assertThat(count("timeDeposits")).isEqualTo(7);
         assertThat(count("withdrawals")).isEqualTo(4);
+        // Ages relative to today, well away from the 30/45/366-day boundaries
+        assertThat(rows("SELECT \"id\" || ':' || \"planType\" || ':' || (CURRENT_DATE - \"openedDate\")"
+                + " FROM \"timeDeposits\" ORDER BY \"id\""))
+                .containsExactly("1:basic:700", "2:basic:10", "3:student:200", "4:student:500",
+                        "5:premium:400", "6:premium:38", "7:gold:300");
+        assertThat(rows("SELECT count(*) FROM \"withdrawals\" w JOIN \"timeDeposits\" d"
+                + " ON d.\"id\" = w.\"timeDepositId\""
+                + " WHERE w.\"date\" <= d.\"openedDate\" OR w.\"date\" >= CURRENT_DATE"))
+                .containsExactly("0");
 
         assertThatCode(() -> flyway("classpath:db/migration", "classpath:db/seed", "classpath:db/probe").migrate())
                 .doesNotThrowAnyException();
         assertThat(count("flywayProbe")).isZero();
+    }
+
+    private static java.util.List<String> rows(String sql) throws SQLException {
+        try (Connection connection = DriverManager.getConnection(
+                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
+             Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery(sql)) {
+            java.util.List<String> result = new java.util.ArrayList<>();
+            while (rs.next()) {
+                result.add(rs.getString(1));
+            }
+            return result;
+        }
     }
 
     private static int count(String table) throws SQLException {

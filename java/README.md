@@ -27,18 +27,31 @@ creates the schema only; add `SPRING_PROFILES_ACTIVE=demo` if you also want the 
    [`src/main/resources/static/openapi.yaml`](src/main/resources/static/openapi.yaml) (also served at
    <http://localhost:8080/openapi.yaml>).
 2. **Retrieve all time deposits:** expand `GET /time-deposits`, click **Try it out**, then **Execute**.
-3. **Update all balances:** expand `POST /time-deposits/balance-updates`, click **Try it out**, optionally
-   enter a `date` such as `2024-02-15` (leave it empty for today), then **Execute**. The response lists the
-   deposits after the update.
+3. **Update all balances:** expand `POST /time-deposits/balance-updates`, click **Try it out**, leave `date`
+   empty (today), then **Execute**. The response lists the deposits after the update. On fresh demo data:
 
-Each update call applies one more month of interest, exactly like the production calculator.
+   | id | plan    | balance before | after       | why                          |
+   |----|---------|---------------:|------------:|------------------------------|
+   | 1  | basic   |   1234567.00   | 1235595.81  | 700 days old: earns 1%       |
+   | 2  | basic   |       100.00   |     100.00  | 10 days old: too young       |
+   | 3  | student |      5000.00   |    5012.50  | 200 days old: earns 3%       |
+   | 4  | student |      8000.00   |    8000.00  | 500 days old: too old        |
+   | 5  | premium |     25000.00   |   25104.17  | 400 days old: earns 5%       |
+   | 6  | premium |     15000.00   |   15000.00  | 38 days old: not yet 45      |
+   | 7  | gold    |      1000.00   |    1000.00  | unknown plan                 |
+
+   Deposits 1, 3 and 5 also get today's date as `lastInterestAppliedDate`. To run as of another day, type a
+   date such as `2027-06-30` in `date`; a date before a deposit's opening date earns it nothing.
+
+Each update call applies one more month of interest, exactly like the production calculator, so a second call
+grows the balances of 1, 3 and 5 again.
 
 The same with curl:
 
 ```bash
 curl http://localhost:8080/time-deposits
-curl -X POST "http://localhost:8080/time-deposits/balance-updates?date=2024-02-15"
-curl -X POST  http://localhost:8080/time-deposits/balance-updates        # as of today
+curl -X POST  http://localhost:8080/time-deposits/balance-updates                  # as of today
+curl -X POST "http://localhost:8080/time-deposits/balance-updates?date=2027-06-30"  # as of a given date
 ```
 
 Health check (not part of the API): <http://localhost:8080/actuator/health>.
