@@ -6,7 +6,7 @@ import org.ikigaidigital.domain.TimeDeposit;
  * Interest calculation for one plan type.
  * <p>
  * New plans, or more complex rules for an existing plan (tiers, withdrawals, penalties...),
- * are added by writing a new implementation and registering it with the calculator;
+ * are added by writing a new implementation and listing it in {@link ProductionInterestRules};
  * the calculator itself does not change (open/closed).
  */
 public interface InterestRule {

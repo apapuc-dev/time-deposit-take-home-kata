@@ -89,8 +89,9 @@ config                  wiring
 ```
 
 **Adding or changing a plan:** write an `InterestRule` (or extend `AnnualRateInterestRule` for a fixed annual
-rate with an age window) and register it as a bean in `config/ApplicationConfig`. The calculator, the API and
-the database do not change.
+rate with an age window) and add it to `domain/interest/ProductionInterestRules`. That list is the only place
+plans are registered: both `new TimeDepositCalculator()` and the application use it. The calculator, the API
+and the database do not change.
 
 Assumptions are listed in [`../ASSUMPTIONS.md`](../ASSUMPTIONS.md) and AI usage in
 [`../AI_USAGE.md`](../AI_USAGE.md).

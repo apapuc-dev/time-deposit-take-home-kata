@@ -1,9 +1,7 @@
 package org.ikigaidigital.domain;
 
-import org.ikigaidigital.domain.interest.BasicInterestRule;
 import org.ikigaidigital.domain.interest.InterestRule;
-import org.ikigaidigital.domain.interest.PremiumInterestRule;
-import org.ikigaidigital.domain.interest.StudentInterestRule;
+import org.ikigaidigital.domain.interest.ProductionInterestRules;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -28,9 +26,9 @@ public class TimeDepositCalculator {
 
     private final Map<String, InterestRule> rulesByPlanType;
 
-    /** The production plans: basic, student and premium. */
+    /** The production plans, as listed in {@link ProductionInterestRules}. */
     public TimeDepositCalculator() {
-        this(List.of(new BasicInterestRule(), new StudentInterestRule(), new PremiumInterestRule()));
+        this(ProductionInterestRules.all());
     }
 
     public TimeDepositCalculator(Collection<? extends InterestRule> rules) {
