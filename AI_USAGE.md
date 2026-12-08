@@ -20,5 +20,5 @@ publishing.
 
 ## Cost
 
-- FILL IN: subscription plan and/or approximate spend.
-- Tokens: not tracked precisely; one working session of roughly a few hours.
+- Claude Pro subscription: $20/month (list price). No separate API spend.
+- Tokens: not metered on a subscription, so not known; the work took about one afternoon.
