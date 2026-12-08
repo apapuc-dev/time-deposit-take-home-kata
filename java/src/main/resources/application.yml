@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: time-deposit-kata
+  datasource:
+    # Used when running the jar against your own database. With `mvn spring-boot:run`,
+    # Spring Boot starts compose.yaml and wires the connection automatically.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/timedeposits}
+    username: ${DB_USERNAME:timedeposits}
+    password: ${DB_PASSWORD:timedeposits}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+      naming:
+        # Keep the exact camelCase table and column names from the brief
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    properties:
+      hibernate:
+        globally_quoted_identifiers: true
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+  docker:
+    compose:
+      lifecycle-management: start-only
+
+management: start-only
+
+springdoc:
+  swagger-ui:
+    # Serve the hand-written contract rather than one generated from the code
+    url: /openapi.yaml
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+time-deposits:
+  # Time zone used for "today" when the update endpoint is called without a date. Empty = JVM default.
+  time-zone: ${TIME_DEPOSITS_TIME_ZONE:}
