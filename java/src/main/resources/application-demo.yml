@@ -1,0 +1,4 @@
+# Demo profile: schema plus demo data. Active for `mvn spring-boot:run`; set SPRING_PROFILES_ACTIVE=demo elsewhere.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed

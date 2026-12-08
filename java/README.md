@@ -11,9 +11,15 @@ cd java
 mvn spring-boot:run
 ```
 
-Spring Boot starts PostgreSQL from `compose.yaml`, Flyway creates the tables and loads demo data, and the API
-listens on <http://localhost:8080>. (To use your own database instead, run the jar with `DB_URL`,
-`DB_USERNAME` and `DB_PASSWORD` set.)
+Spring Boot starts PostgreSQL from `compose.yaml`, Flyway creates the tables, the `demo` profile loads demo
+data, and the API listens on <http://localhost:8080>.
+
+To use your own database instead, run the jar with `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` set. The jar
+creates the schema only; add `SPRING_PROFILES_ACTIVE=demo` if you also want the demo data.
+
+> **Upgrading from an earlier version of this solution?** Its local database recorded the demo data as
+> migration `V100`, which no longer exists, so Flyway refuses to start. Reset it once with
+> `docker compose down` (in `java/`) and start again.
 
 ## Call the endpoints with Swagger
 

@@ -18,7 +18,8 @@ spring:
       hibernate:
         globally_quoted_identifiers: true
   flyway:
-    locations: classpath:db/migration,classpath:db/seed
+    # Schema only. The demo profile (application-demo.yml) adds the demo data.
+    locations: classpath:db/migration
   docker:
     compose:
       lifecycle-management: start-only

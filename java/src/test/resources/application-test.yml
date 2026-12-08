@@ -1,4 +1,0 @@
-spring:
-  flyway:
-    # Schema only: each test inserts its own data
-    locations: classpath:db/migration

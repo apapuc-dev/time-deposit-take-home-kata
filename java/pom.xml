@@ -95,6 +95,12 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- `mvn spring-boot:run` starts with demo data; the packaged jar does not -->
+                    <profiles>
+                        <profile>demo</profile>
+                    </profiles>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.openapitools</groupId>
