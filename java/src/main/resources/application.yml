@@ -23,8 +23,6 @@ spring:
     compose:
       lifecycle-management: start-only
 
-management: start-only
-
 springdoc:
   swagger-ui:
     # Serve the hand-written contract rather than one generated from the code
