@@ -1,4 +1,4 @@
-package org.ikigaidigital.interest;
+package org.ikigaidigital.domain.interest;
 
 /** {@code student}: 3% a year while the deposit is between 31 and 365 days old. */
 public class StudentInterestRule extends AnnualRateInterestRule {

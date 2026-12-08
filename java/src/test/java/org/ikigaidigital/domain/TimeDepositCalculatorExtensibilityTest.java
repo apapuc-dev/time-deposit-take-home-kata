@@ -1,6 +1,6 @@
-package org.ikigaidigital;
+package org.ikigaidigital.domain;
 
-import org.ikigaidigital.interest.InterestRule;
+import org.ikigaidigital.domain.interest.InterestRule;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

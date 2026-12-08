@@ -1,4 +1,4 @@
-package org.ikigaidigital.interest;
+package org.ikigaidigital.domain.interest;
 
 /** {@code basic}: 1% a year once the deposit is older than 30 days. */
 public class BasicInterestRule extends AnnualRateInterestRule {

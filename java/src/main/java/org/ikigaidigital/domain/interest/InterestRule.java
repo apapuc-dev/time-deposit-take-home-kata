@@ -1,6 +1,6 @@
-package org.ikigaidigital.interest;
+package org.ikigaidigital.domain.interest;
 
-import org.ikigaidigital.TimeDeposit;
+import org.ikigaidigital.domain.TimeDeposit;
 
 /**
  * Interest calculation for one plan type.

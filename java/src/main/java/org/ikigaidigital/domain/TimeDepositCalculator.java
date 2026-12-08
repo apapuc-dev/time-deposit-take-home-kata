@@ -1,9 +1,9 @@
-package org.ikigaidigital;
+package org.ikigaidigital.domain;
 
-import org.ikigaidigital.interest.BasicInterestRule;
-import org.ikigaidigital.interest.InterestRule;
-import org.ikigaidigital.interest.PremiumInterestRule;
-import org.ikigaidigital.interest.StudentInterestRule;
+import org.ikigaidigital.domain.interest.BasicInterestRule;
+import org.ikigaidigital.domain.interest.InterestRule;
+import org.ikigaidigital.domain.interest.PremiumInterestRule;
+import org.ikigaidigital.domain.interest.StudentInterestRule;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
