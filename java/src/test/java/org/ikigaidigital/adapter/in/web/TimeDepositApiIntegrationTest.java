@@ -109,14 +109,24 @@ class TimeDepositApiIntegrationTest {
     }
 
     @Test
-    void returnsTheUpdatedDeposits() {
-        String body = http.post().uri("/time-deposits/balance-updates?date=2024-02-16").retrieve().body(String.class);
+    void returnsTheUpdatedDepositsExactlyAsStored() {
+        String updated = http.post().uri("/time-deposits/balance-updates?date=2024-02-16").retrieve().body(String.class);
 
-        assertThat(body)
-                .contains("{\"id\":1,\"planType\":\"basic\",\"balance\":1235595.81,\"openedDate\":\"2024-01-01\","
-                        + "\"lastInterestAppliedDate\":\"2024-02-16\"")
-                .contains("{\"id\":3,\"planType\":\"premium\",\"balance\":10041.67,\"openedDate\":\"2024-01-01\","
-                        + "\"lastInterestAppliedDate\":\"2024-02-16\"");
+        assertThat(updated).isEqualTo("["
+                + "{\"id\":1,\"planType\":\"basic\",\"balance\":1235595.81,\"openedDate\":\"2024-01-01\","
+                + "\"lastInterestAppliedDate\":\"2024-02-16\",\"withdrawals\":["
+                + "{\"id\":2,\"amount\":100.50,\"date\":\"2024-01-10\"},"
+                + "{\"id\":1,\"amount\":500.00,\"date\":\"2024-01-20\"}]},"
+                + "{\"id\":2,\"planType\":\"student\",\"balance\":10025.00,\"openedDate\":\"2024-01-01\","
+                + "\"lastInterestAppliedDate\":\"2024-02-16\",\"withdrawals\":[]},"
+                + "{\"id\":3,\"planType\":\"premium\",\"balance\":10041.67,\"openedDate\":\"2024-01-01\","
+                + "\"lastInterestAppliedDate\":\"2024-02-16\",\"withdrawals\":[]},"
+                + "{\"id\":4,\"planType\":\"gold\",\"balance\":10000.00,\"openedDate\":\"2024-01-01\","
+                + "\"lastInterestAppliedDate\":null,\"withdrawals\":[]},"
+                + "{\"id\":5,\"planType\":\"basic\",\"balance\":18.01,\"openedDate\":\"2024-01-01\","
+                + "\"lastInterestAppliedDate\":\"2024-02-16\",\"withdrawals\":[]}"
+                + "]");
+        assertThat(http.get().uri("/time-deposits").retrieve().body(String.class)).isEqualTo(updated);
     }
 
     @Test

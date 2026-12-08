@@ -35,7 +35,8 @@ public class TimeDepositService implements RetrieveTimeDepositsUseCase, UpdateBa
         List<TimeDeposit> deposits = repository.findAllForUpdate();
         calculator.updateBalance(deposits, asOfDate);
         repository.saveBalances(deposits);
-        return repository.findAll();
+        // What was just stored: both the response and the database go through Money.toAmount.
+        return deposits;
     }
 
     @Override

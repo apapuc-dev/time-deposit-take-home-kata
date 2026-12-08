@@ -7,9 +7,6 @@ import org.ikigaidigital.domain.Withdrawal;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Component
 class TimeDepositPersistenceAdapter implements TimeDepositRepository {
@@ -27,18 +24,16 @@ class TimeDepositPersistenceAdapter implements TimeDepositRepository {
 
     @Override
     public List<TimeDeposit> findAllForUpdate() {
+        // No fetch join here: PostgreSQL rejects FOR UPDATE on the nullable side of an outer join.
+        // Withdrawals load lazily, in batches, inside the caller's transaction.
         return jpaRepository.findAllForUpdate().stream().map(TimeDepositPersistenceAdapter::toDomain).toList();
     }
 
     @Override
     public void saveBalances(List<TimeDeposit> deposits) {
-        Map<Integer, TimeDepositEntity> entitiesById = jpaRepository
-                .findAllById(deposits.stream().map(TimeDeposit::getId).toList())
-                .stream()
-                .collect(Collectors.toMap(TimeDepositEntity::getId, Function.identity()));
-
         for (TimeDeposit deposit : deposits) {
-            entitiesById.get(deposit.getId())
+            // Already managed in this transaction (loaded by findAllForUpdate): no SQL until the flush.
+            jpaRepository.getReferenceById(deposit.getId())
                     .updateBalance(Money.toAmount(deposit.getBalance()), deposit.getLastInterestAppliedDate());
         }
         jpaRepository.flush();
