@@ -1,5 +1,6 @@
 package org.ikigaidigital.domain;
 
+import org.ikigaidigital.domain.interest.InterestContext;
 import org.ikigaidigital.domain.interest.InterestRule;
 import org.ikigaidigital.domain.interest.ProductionInterestRules;
 
@@ -48,7 +49,7 @@ public class TimeDepositCalculator {
 
     private void applyMonthlyInterest(TimeDeposit deposit, LocalDate asOfDate) {
         long ageInDays = ChronoUnit.DAYS.between(deposit.getOpenedDate(), asOfDate);
-        double interest = interestFor(deposit, ageInDays);
+        double interest = interestFor(new InterestContext(deposit, asOfDate, ageInDays));
 
         deposit.setBalance(deposit.getBalance() + roundHalfUp(interest));
         if (interest > 0) {
@@ -56,12 +57,12 @@ public class TimeDepositCalculator {
         }
     }
 
-    private double interestFor(TimeDeposit deposit, long ageInDays) {
-        if (ageInDays <= MINIMUM_AGE_IN_DAYS) {
+    private double interestFor(InterestContext context) {
+        if (context.ageInDays() <= MINIMUM_AGE_IN_DAYS) {
             return 0;
         }
-        InterestRule rule = rulesByPlanType.get(deposit.getPlanType());
-        return rule == null ? 0 : rule.monthlyInterest(deposit, ageInDays);
+        InterestRule rule = rulesByPlanType.get(context.deposit().getPlanType());
+        return rule == null ? 0 : rule.monthlyInterest(context);
     }
 
     /**

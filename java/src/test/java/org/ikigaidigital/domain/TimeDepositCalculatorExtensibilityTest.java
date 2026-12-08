@@ -1,5 +1,6 @@
 package org.ikigaidigital.domain;
 
+import org.ikigaidigital.domain.interest.InterestContext;
 import org.ikigaidigital.domain.interest.InterestRule;
 import org.junit.jupiter.api.Test;
 
@@ -20,12 +21,25 @@ class TimeDepositCalculatorExtensibilityTest {
         }
 
         @Override
-        public double monthlyInterest(TimeDeposit deposit, long ageInDays) {
+        public double monthlyInterest(InterestContext context) {
             return 12.345;
         }
     };
 
-    private final TimeDepositCalculator calculator = new TimeDepositCalculator(List.of(FLAT_BONUS));
+    /** A date-based plan: pays a flat 5.00 only for runs dated in December. */
+    private static final InterestRule DECEMBER_PROMOTION = new InterestRule() {
+        @Override
+        public String planType() {
+            return "december";
+        }
+
+        @Override
+        public double monthlyInterest(InterestContext context) {
+            return context.asOfDate().getMonthValue() == 12 ? 5.00 : 0;
+        }
+    };
+
+    private final TimeDepositCalculator calculator = new TimeDepositCalculator(List.of(FLAT_BONUS, DECEMBER_PROMOTION));
 
     @Test
     void aNewPlanIsAddedByRegisteringARuleWithoutChangingTheCalculator() {
@@ -45,5 +59,17 @@ class TimeDepositCalculatorExtensibilityTest {
 
         assertThat(deposit.getBalance()).isEqualTo(100.00);
         assertThat(deposit.getLastInterestAppliedDate()).isNull();
+    }
+
+    @Test
+    void aRuleCanUseTheAsOfDate() {
+        TimeDeposit november = new TimeDeposit(1, "december", 100.00, OPENED);
+        TimeDeposit december = new TimeDeposit(2, "december", 100.00, OPENED);
+
+        calculator.updateBalance(List.of(november), LocalDate.of(2024, 11, 30));
+        calculator.updateBalance(List.of(december), LocalDate.of(2024, 12, 1));
+
+        assertThat(november.getBalance()).isEqualTo(100.00);
+        assertThat(december.getBalance()).isEqualTo(105.00);
     }
 }

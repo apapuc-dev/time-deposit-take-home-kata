@@ -1,7 +1,5 @@
 package org.ikigaidigital.domain.interest;
 
-import org.ikigaidigital.domain.TimeDeposit;
-
 /**
  * Pays one month of a fixed annual rate ({@code balance * annualRate / 12}) while the deposit's age is inside
  * the plan's window. The calculator only consults rules once a deposit is older than 30 days, so the window
@@ -25,12 +23,12 @@ public abstract class AnnualRateInterestRule implements InterestRule {
     }
 
     @Override
-    public final double monthlyInterest(TimeDeposit deposit, long ageInDays) {
-        if (!isEligible(ageInDays)) {
+    public final double monthlyInterest(InterestContext context) {
+        if (!isEligible(context.ageInDays())) {
             return 0;
         }
         // Same expression and evaluation order as the original calculator, so the doubles match bit for bit.
-        return deposit.getBalance() * annualRate / MONTHS_PER_YEAR;
+        return context.deposit().getBalance() * annualRate / MONTHS_PER_YEAR;
     }
 
     /** Plan-specific age window; the calculator has already checked the 30-day minimum. */

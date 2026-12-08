@@ -1,7 +1,5 @@
 package org.ikigaidigital.domain.interest;
 
-import org.ikigaidigital.domain.TimeDeposit;
-
 /**
  * Interest calculation for one plan type.
  * <p>
@@ -15,11 +13,10 @@ public interface InterestRule {
     String planType();
 
     /**
-     * The unrounded interest earned for one monthly run.
+     * The unrounded interest earned for one monthly run. Only called for deposits older than 30 days.
      *
-     * @param deposit   the deposit, with its balance before this run
-     * @param ageInDays whole days between the opening date and the as-of date
+     * @param context the deposit, the as-of date and the deposit's age
      * @return the interest, or {@code 0} when nothing is earned
      */
-    double monthlyInterest(TimeDeposit deposit, long ageInDays);
+    double monthlyInterest(InterestContext context);
 }
