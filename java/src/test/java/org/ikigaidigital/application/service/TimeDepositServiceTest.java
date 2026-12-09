@@ -29,10 +29,8 @@ class TimeDepositServiceTest {
 
         List<TimeDeposit> result = service.updateBalances(LocalDate.of(2024, 2, 16));
 
-        assertThat(repository.saved).hasSize(1);
-        assertThat(result).as("returns exactly the deposits it saved, without reloading")
-                .usingElementComparator((a, b) -> a == b ? 0 : 1)
-                .containsExactlyElementsOf(repository.saved);
+        assertThat(result).as("returns the list it saved").isSameAs(repository.savedList);
+        // The fake's findAll() returns the same list, so this is what proves there was no reload
         assertThat(repository.findAllCalls).isZero();
         assertThat(result.get(0).getBalance()).isEqualTo(10041.67);
         assertThat(result.get(0).getLastInterestAppliedDate()).isEqualTo(LocalDate.of(2024, 2, 16));
@@ -50,7 +48,7 @@ class TimeDepositServiceTest {
 
     private static final class InMemoryRepository implements TimeDepositRepository {
         final List<TimeDeposit> deposits = new ArrayList<>();
-        final List<TimeDeposit> saved = new ArrayList<>();
+        List<TimeDeposit> savedList;
         int findAllCalls;
 
         @Override
@@ -66,7 +64,7 @@ class TimeDepositServiceTest {
 
         @Override
         public void saveBalances(List<TimeDeposit> toSave) {
-            saved.addAll(toSave);
+            savedList = toSave;
         }
     }
 }

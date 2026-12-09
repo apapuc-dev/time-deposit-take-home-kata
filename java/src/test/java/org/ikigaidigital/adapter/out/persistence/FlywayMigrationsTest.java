@@ -12,6 +12,8 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -78,12 +80,12 @@ class FlywayMigrationsTest {
                 .containsExactly("0");
     }
 
-    private static java.util.List<String> rows(String sql) throws SQLException {
+    private static List<String> rows(String sql) throws SQLException {
         try (Connection connection = DriverManager.getConnection(
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
              Statement statement = connection.createStatement();
              ResultSet rs = statement.executeQuery(sql)) {
-            java.util.List<String> result = new java.util.ArrayList<>();
+            List<String> result = new ArrayList<>();
             while (rs.next()) {
                 result.add(rs.getString(1));
             }
@@ -92,12 +94,6 @@ class FlywayMigrationsTest {
     }
 
     private static int count(String table) throws SQLException {
-        try (Connection connection = DriverManager.getConnection(
-                POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword());
-             Statement statement = connection.createStatement();
-             ResultSet rs = statement.executeQuery("SELECT count(*) FROM \"" + table + "\"")) {
-            rs.next();
-            return rs.getInt(1);
-        }
+        return Integer.parseInt(rows("SELECT count(*) FROM \"" + table + "\"").get(0));
     }
 }
