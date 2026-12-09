@@ -49,9 +49,10 @@ Details the brief leaves open, what I assumed, and why.
 14. **Table and column names are kept exactly as given** (`timeDeposits`, `planType`, ...), quoted in
     PostgreSQL so the camelCase survives.
 15. **Single currency**, as stated: amounts carry no currency field.
-16. **Seed data is demo data, not part of the schema.** It is a repeatable, idempotent Flyway migration in its
-    own location (`db/seed`), loaded only by the `demo` profile (on for `mvn spring-boot:run`). A real database
-    gets the schema alone, and future schema migrations are never blocked by the seed.
+16. **Seed data is demo data, not part of the schema.** It is a Flyway SQL callback (`db/seed/afterMigrate.sql`),
+    not a migration, loaded only by the `demo` profile (on for `mvn spring-boot:run`). It inserts only missing rows
+    and is never recorded in the schema history, so a real database gets the schema alone, the same database can
+    be started with or without `demo`, and the seed never blocks future schema migrations.
 
 ## Scope
 

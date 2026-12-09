@@ -1,5 +1,7 @@
--- Demo data, loaded only with the `demo` profile. Repeatable and idempotent: re-running it never
--- duplicates or overwrites rows.
+-- Demo data. This is a Flyway SQL callback, not a migration: Flyway runs it after every migrate, so on every
+-- start with the `demo` profile, and never records it in flyway_schema_history. The profile can therefore be
+-- switched on and off on the same database. It inserts only rows that are missing (ON CONFLICT DO NOTHING),
+-- so existing rows are never duplicated or overwritten.
 --
 -- Every date is relative to the database's current date, so the demo covers each plan window whenever it
 -- is first started. Ages stay well away from the 30/45/366-day boundaries, so a one-day time-zone

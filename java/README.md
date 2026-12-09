@@ -17,9 +17,13 @@ data, and the API listens on <http://localhost:8080>.
 To use your own database instead, run the jar with `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` set. The jar
 creates the schema only; add `SPRING_PROFILES_ACTIVE=demo` if you also want the demo data.
 
-> **Upgrading from an earlier version of this solution?** Its local database recorded the demo data as
-> migration `V100`, which no longer exists, so Flyway refuses to start. Reset it once with
-> `docker compose down` (in `java/`) and start again.
+The same database can be started with or without the `demo` profile: the demo data is a Flyway callback that
+only inserts missing rows, so switching between `mvn spring-boot:run` and a plain start is safe.
+
+> **Database left over from an earlier version of this solution?** The app still starts (Flyway ignores the old
+> `V100` demo migration it recorded), but it keeps the old demo rows with fixed 2024–2026 dates, so the expected
+> results below won't match, and a future schema migration numbered below 100 would be refused on it. Run
+> `docker compose down` once (in `java/`) to get the relative-date demo data.
 
 ## Call the endpoints with Swagger
 
